@@ -25,7 +25,14 @@ export function ok(data, { hint } = {}) {
 
 /** Error result the model can read and act on. */
 export function fail(message) {
-  return { content: [{ type: "text", text: message }], isError: true };
+  const cap = maxOutputChars();
+  const marker = "… [truncated]";
+  let text = String(message);
+  if (text.length > cap) {
+    // Avoid leaving half of a surrogate pair at the cut.
+    text = text.slice(0, cap - marker.length).replace(/[\uD800-\uDBFF]$/, "") + marker;
+  }
+  return { content: [{ type: "text", text }], isError: true };
 }
 
 /** Annotations for pure, local, read-only tools. */
